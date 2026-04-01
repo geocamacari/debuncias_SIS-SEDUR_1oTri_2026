@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Denúncias SIS-SEDUR 2026</title>
+    <!-- Tailwind CSS para Estilização -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js para Gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        purple: {
+                            50: '#faf5ff',
+                            100: '#f3e8ff',
+                            200: '#e9d5ff',
+                            300: '#d8b4fe',
+                            400: '#c084fc',
+                            500: '#a855f7',
+                            600: '#9333ea',
+                            700: '#7e22ce',
+                            800: '#6b21a8',
+                            900: '#581c87',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f8f6fb; }
+        .card-shadow { box-shadow: 0 4px 6px -1px rgba(107, 33, 168, 0.1), 0 2px 4px -1px rgba(107, 33, 168, 0.06); }
+        
+        /* Ajuste visual corrigido para os Selects (Filtros) */
+        select { 
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b21a8' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e"); 
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 1.5em 1.5em;
+            padding-right: 2.5rem;
+        }
+    </style>
+</head>
+<body class="text-gray-800 min-h-screen flex flex-col">
+
+    <!-- Cabeçalho -->
+    <header class="bg-purple-100 border-b-4 border-purple-600 p-6 shadow-sm">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center">
+            <div>
+                <h1 class="text-3xl font-bold text-purple-800 tracking-tight">Painel Denúncias SIS-SEDUR 2026</h1>
+                <p class="text-purple-900 font-medium mt-1">Dados Consolidados do 1º Trimestre</p>
+            </div>
+            <div class="mt-4 md:mt-0 bg-white px-4 py-2 rounded-lg card-shadow border border-purple-200">
+                <span class="text-sm font-bold text-purple-800 uppercase tracking-wider">Total Geral do Período</span>
+                <div class="text-3xl font-bold text-purple-900 leading-none text-right">891</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="flex-grow max-w-7xl mx-auto p-6 w-full">
+        
+        <!-- Filtros -->
+        <section class="bg-white p-6 rounded-xl card-shadow mb-8 border border-purple-100">
+            <h2 class="text-xl font-bold text-purple-800 mb-4 flex items-center">
+                <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
+                Filtros Dinâmicos
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div>
+                    <label class="block text-sm font-bold text-purple-900 mb-2" for="filterTipo">Tipo de Denúncia</label>
+                    <select id="filterTipo" class="w-full bg-purple-50 border border-purple-300 text-purple-900 text-sm rounded-lg focus:ring-purple-500 focus:border-purple-500 block p-2.5 appearance-none">
+                        <option value="ALL">Todos os Tipos</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-purple-900 mb-2" for="filterClassificacao">Classificação</label>
+                    <select id="filterClassificacao" class="w-full bg-purple-50 border border-purple-300 text-purple-900 text-sm rounded-lg focus:ring-purple-500 focus:border-purple-500 block p-2.5 appearance-none">
+                        <option value="ALL">Todas as Classificações</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-purple-900 mb-2" for="filterStatus">Status</label>
+                    <select id="filterStatus" class="w-full bg-purple-50 border border-purple-300 text-purple-900 text-sm rounded-lg focus:ring-purple-500 focus:border-purple-500 block p-2.5 appearance-none">
+                        <option value="ALL">Todos os Status</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- Métricas Dinâmicas (KPIs) -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-gradient-to-br from-purple-100 to-white p-6 rounded-xl card-shadow border border-purple-200">
+                <h3 class="text-sm font-bold text-purple-800 uppercase">Registros Filtrados</h3>
+                <div class="flex items-end mt-2">
+                    <span id="kpiTotal" class="text-4xl font-bold text-purple-900">0</span>
+                    <span id="kpiPercent" class="ml-2 text-lg font-bold text-purple-600 mb-1">(0%)</span>
+                </div>
+                <p class="text-sm text-gray-700 mt-2">Volume correspondente à seleção atual em relação ao total (891).</p>
+            </div>
+            <div class="bg-gradient-to-br from-blue-50 to-white p-6 rounded-xl card-shadow border border-blue-200">
+                <h3 class="text-sm font-bold text-purple-800 uppercase">Status Dominante</h3>
+                <div id="kpiTopStatus" class="text-2xl font-bold text-gray-900 mt-2 leading-tight">-</div>
+                <p id="kpiTopStatusVal" class="text-sm font-bold text-blue-700 mt-2">-</p>
+            </div>
+            <div class="bg-gradient-to-br from-amber-50 to-white p-6 rounded-xl card-shadow border border-amber-200">
+                <h3 class="text-sm font-bold text-purple-800 uppercase">Classificação Dominante</h3>
+                <div id="kpiTopClass" class="text-lg font-bold text-gray-900 mt-2 leading-tight">-</div>
+                <p id="kpiTopClassVal" class="text-sm font-bold text-amber-700 mt-2">-</p>
+            </div>
+        </section>
+
+        <!-- Gráficos -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            <!-- Gráfico Tipo -->
+            <div class="bg-white p-6 rounded-xl card-shadow border border-gray-200">
+                <h2 id="titleChartTipo" class="text-lg font-bold text-purple-800 mb-4 text-center">Principais Tipos de Denúncias</h2>
+                <div class="relative h-64 w-full">
+                    <canvas id="chartTipo"></canvas>
+                </div>
+            </div>
+            
+            <!-- Gráfico Status -->
+            <div class="bg-white p-6 rounded-xl card-shadow border border-gray-200">
+                <h2 id="titleChartStatus" class="text-lg font-bold text-purple-800 mb-4 text-center">Principais Status de Denúncias</h2>
+                <div class="relative h-64 w-full">
+                    <canvas id="chartStatus"></canvas>
+                </div>
+            </div>
+
+            <!-- Gráfico Classificação (Largura total) -->
+            <div class="bg-white p-6 rounded-xl card-shadow border border-gray-200 lg:col-span-2">
+                <h2 id="titleChartClass" class="text-lg font-bold text-purple-800 mb-4 text-center">Principais Classificações de Denúncias</h2>
+                <div class="relative h-80 w-full">
+                    <canvas id="chartClass"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Insights Didáticos -->
+        <section class="mb-8">
+            <h2 class="text-2xl font-bold text-purple-800 mb-6 flex items-center">
+                <svg class="w-7 h-7 mr-2 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                Insights e Pontos de Atenção (Geral Q1)
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Card 1 -->
+                <div class="bg-red-50 p-5 rounded-xl border-l-4 border-red-500 shadow-sm">
+                    <h3 class="font-bold text-purple-800 text-sm uppercase mb-2">Qualidade do Dado</h3>
+                    <p class="text-gray-900 font-bold text-2xl mb-1">79,8%</p>
+                    <p class="text-sm text-gray-800">Das denúncias (711 de 891) ingressam como <strong>NÃO CLASSIFICADA</strong>. Isso aponta uma urgente necessidade de melhoria na triagem inicial ou no formulário do cidadão.</p>
+                </div>
+                <!-- Card 2 -->
+                <div class="bg-blue-50 p-5 rounded-xl border-l-4 border-blue-500 shadow-sm">
+                    <h3 class="font-bold text-purple-800 text-sm uppercase mb-2">Acúmulo de Demanda</h3>
+                    <p class="text-gray-900 font-bold text-2xl mb-1">47,9%</p>
+                    <p class="text-sm text-gray-800">Do volume total (427 registros) possui o status apenas de <strong>Aberta</strong>, indicando um possível passivo ou fila de espera considerável para primeira análise.</p>
+                </div>
+                <!-- Card 3 -->
+                <div class="bg-green-50 p-5 rounded-xl border-l-4 border-green-500 shadow-sm">
+                    <h3 class="font-bold text-purple-800 text-sm uppercase mb-2">Taxa de Resolução</h3>
+                    <p class="text-gray-900 font-bold text-2xl mb-1">115</p>
+                    <p class="text-sm text-gray-800">Processos foram com status de <strong>Finalizada</strong> no trimestre. A principal infração resolvida foi 'Atividades Econômicas Sem Licença' (via Diligência Fiscal).</p>
+                </div>
+                <!-- Card 4 -->
+                <div class="bg-orange-50 p-5 rounded-xl border-l-4 border-orange-500 shadow-sm">
+                    <h3 class="font-bold text-purple-800 text-sm uppercase mb-2">Força de Trabalho</h3>
+                    <p class="text-gray-900 font-bold text-2xl mb-1">32,7%</p>
+                    <p class="text-sm text-gray-800">Dos processos já estão em movimentação (Em Diligência + Em Tratamento), engajando ativamente os fiscais em 292 ocorrências no trimestre.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Rodapé Institucional -->
+    <footer class="bg-purple-900 text-purple-100 py-8 mt-auto">
+        <div class="max-w-7xl mx-auto px-6 text-center md:text-left flex flex-col md:flex-row justify-between items-center">
+            <div class="mb-4 md:mb-0">
+                <p class="font-bold text-white tracking-wide text-lg">REALIZAÇÃO:</p>
+                <p class="mt-2 text-sm text-purple-200 font-medium">Coordenadoria de Planejamento e Projetos (CPP)</p>
+                <p class="text-sm text-purple-200 font-medium">Diretoria de Urbanismo (DIRURB)</p>
+                <p class="text-sm text-purple-200 font-medium">Secretaria de Desenvolvimento Urbano e Meio Ambiente (SEDUR) / PMC</p>
+            </div>
+            <div class="text-right">
+                <div class="bg-purple-800 px-4 py-2 rounded border border-purple-700 font-bold">
+                    31 de Março de 2026
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Lógica JavaScript -->
+    <script>
+        // Dados Brutos extraídos exatamente dos PDFs informados
+        const dadosBrutos = [
+            // Processo Fiscal (4)
+            { tipo: "Denúncia", class: "NÃO CLASSIFICADA", status: "Processo Fiscal", qtde: 2 },
+            { tipo: "Denúncia Diligência Fiscal", class: "EMISSÃO ÁGUA SERVIDAS/ESGOTO", status: "Processo Fiscal", qtde: 1 },
+            { tipo: "Denúncia por CI", class: "OBRA EM ATIVIDADE SEM LICENÇA DA PMC/SEDUR", status: "Processo Fiscal", qtde: 1 },
+            
+            // Não faz parte da SEDUR (49)
+            { tipo: "Denúncia", class: "NÃO CLASSIFICADA", status: "Não faz parte da competência do órgão", qtde: 29 },
+            { tipo: "Denúncia", class: "OBSTRUÇÃO DE VIA PÚBLICA COM MATERIAL DE CONSTRUÇÃO E/OU EQUIPAMENTOS E MÁQUINAS", status: "Não faz parte da competência do órgão", qtde: 1 },
+            { tipo: "Denúncia", class: "PERTUBAÇÃO DO SOSSEGO PÚBLICO - SOM/ ALGAZARRAS", status: "Não faz parte da competência do órgão", qtde: 8 },
+            { tipo: "Vistoria", class: "NÃO CLASSIFICADA", status: "Não faz parte da competência do órgão", qtde: 11 },
+            
+            // Inconsistente (1)
+            { tipo: "Denúncia", class: "DEGRADAÇÃO AMBIENTAL", status: "Inconsistente / Incoerente", qtde: 1 },
+            
+            // Finalizadas (115)
+            { tipo: "Denúncia", class: "ATIVIDADES ECONÔMICAS SEM LICENÇA", status: "Finalizada", qtde: 3 },
+            { tipo: "Denúncia", class: "ATIVIDADES URBANÍSTICAS SEM LICENÇA", status: "Finalizada", qtde: 1 },
+            { tipo: "Denúncia", class: "INVASÃO DE ÁREA PÚBLICA - OCUPAÇÃO IRREGULAR", status: "Finalizada", qtde: 3 },
+            { tipo: "Denúncia", class: "NÃO CLASSIFICADA", status: "Finalizada", qtde: 43 },
+            { tipo: "Denúncia", class: "OBRA EM ATIVIDADE SEM LICENÇA DA PMC/ SEDUR", status: "Finalizada", qtde: 1 },
+            { tipo: "Denúncia", class: "OBSTRUÇÃO DE VIA PÚBLICA COM MATERIAL DE CONSTRUÇÃO E/OU EQUIPAMENTOS E MÁQUINAS", status: "Finalizada", qtde: 1 },
+            { tipo: "Denúncia", class: "PERTUBAÇÃO DO SOSSEGO PÚBLICO - SOM /ALGAZARRAS", status: "Finalizada", qtde: 1 },
+            { tipo: "Denúncia", class: "POLUIÇÃO AMBIENTAL", status: "Finalizada", qtde: 3 },
+            { tipo: "Denúncia Diligência Fiscal", class: "ATIVIDADES ECONÔMICAS SEM LICENÇA", status: "Finalizada", qtde: 45 },
+            { tipo: "Denúncia Diligência Fiscal", class: "ATIVIDADES URBANÍSTICAS SEM LICENÇA", status: "Finalizada", qtde: 1 },
+            { tipo: "Denúncia Diligência Fiscal", class: "DEGRADAÇÃO AMBIENTAL", status: "Finalizada", qtde: 1 },
+            { tipo: "Denúncia Diligência Fiscal", class: "NÃO CLASSIFICADA", status: "Finalizada", qtde: 3 },
+            { tipo: "Denúncia por CI", class: "NÃO CLASSIFICADA", status: "Finalizada", qtde: 1 },
+            { tipo: "Vistoria", class: "ATIVIDADES URBANÍSTICAS SEM LICENÇA", status: "Finalizada", qtde: 4 },
+            { tipo: "Vistoria", class: "NÃO CLASSIFICADA", status: "Finalizada", qtde: 4 },
+            
+            // Em Tratamento (104)
+            { tipo: "Denúncia", class: "ATIVIDADES ECONÔMICAS SEM LICENÇA", status: "Em Tratamento", qtde: 8 },
+            { tipo: "Denúncia", class: "ATIVIDADES URBANÍSTICAS SEM LICENÇA", status: "Em Tratamento", qtde: 1 },
+            { tipo: "Denúncia", class: "COMÉRCIO IRREGULAR DE EXPLOSIVOS E/ OU INFLAMÁVEIS", status: "Em Tratamento", qtde: 1 },
+            { tipo: "Denúncia", class: "DEGRADAÇÃO AMBIENTAL", status: "Em Tratamento", qtde: 2 },
+            { tipo: "Denúncia", class: "INVASÃO DE ÁREA PÚBLICA - OCUPAÇÃO IRREGULAR", status: "Em Tratamento", qtde: 5 },
+            { tipo: "Denúncia", class: "NÃO CLASSIFICADA", status: "Em Tratamento", qtde: 40 },
+            { tipo: "Denúncia", class: "OBRA EM ATIVIDADE SEM LICENÇA DA PMC/ SEDUR", status: "Em Tratamento", qtde: 14 },
+            { tipo: "Denúncia", class: "OBSTRUÇÃO DE VIA PÚBLICA COM MATERIAL DE CONSTRUÇÃO E/OU EQUIPAMENTOS E MÁQUINAS", status: "Em Tratamento", qtde: 1 },
+            { tipo: "Denúncia", class: "PERTUBAÇÃO DO SOSSEGO PÚBLICO - SOM /ALGAZARRAS", status: "Em Tratamento", qtde: 2 },
+            { tipo: "Denúncia", class: "POLUIÇÃO AMBIENTAL", status: "Em Tratamento", qtde: 1 },
+            { tipo: "Denúncia Diligência Fiscal", class: "ATIVIDADES ECONÔMICAS SEM LICENÇA", status: "Em Tratamento", qtde: 1 },
+            { tipo: "Denúncia Diligência Fiscal", class: "ATIVIDADES URBANÍSTICAS SEM LICENÇA", status: "Em Tratamento", qtde: 10 },
+            { tipo: "Denúncia Diligência Fiscal", class: "DEGRADAÇÃO AMBIENTAL", status: "Em Tratamento", qtde: 1 },
+            { tipo: "Denúncia Diligência Fiscal", class: "NÃO CLASSIFICADA", status: "Em Tratamento", qtde: 3 },
+            { tipo: "Denúncia Diligência Fiscal", class: "OBRA EM ATIVIDADE SEM LICENÇA DA PMC/ SEDUR", status: "Em Tratamento", qtde: 1 },
+            { tipo: "Denúncia Diligência Fiscal", class: "PODAS, CORTES E SUPRESSÃO DE VEGETAÇÃO SEM LICENÇA", status: "Em Tratamento", qtde: 1 },
+            { tipo: "Denúncia por CI", class: "ATIVIDADES URBANÍSTICAS SEM LICENÇA", status: "Em Tratamento", qtde: 1 },
+            { tipo: "Denúncia por CI", class: "NÃO CLASSIFICADA", status: "Em Tratamento", qtde: 3 },
+            { tipo: "Vistoria", class: "NÃO CLASSIFICADA", status: "Em Tratamento", qtde: 8 },
+            
+            // Em Nova Diligência (3)
+            { tipo: "Denúncia", class: "INVASÃO DE ÁREA PÚBLICA - OCUPAÇÃO IRREGULAR", status: "Em Nova Diligência", qtde: 1 },
+            { tipo: "Denúncia", class: "NÃO CLASSIFICADA", status: "Em Nova Diligência", qtde: 2 },
+            
+            // Em Diligência (188)
+            { tipo: "Denúncia", class: "ATIVIDADES URBANÍSTICAS SEM LICENÇA", status: "Em Diligência", qtde: 1 },
+            { tipo: "Denúncia", class: "DEGRADAÇÃO AMBIENTAL", status: "Em Diligência", qtde: 7 },
+            { tipo: "Denúncia", class: "INVASÃO DE ÁREA PÚBLICA - OCUPAÇÃO IRREGULAR", status: "Em Diligência", qtde: 7 },
+            { tipo: "Denúncia", class: "NÃO CLASSIFICADA", status: "Em Diligência", qtde: 110 },
+            { tipo: "Denúncia", class: "OBRA EM ATIVIDADE SEM LICENÇA DA PMC/ SEDUR", status: "Em Diligência", qtde: 6 },
+            { tipo: "Denúncia", class: "OBSTRUÇÃO DE VIA PÚBLICA COM MATERIAL DE CONSTRUÇÃO E/OU EQUIPAMENTOS E MÁQUINAS", status: "Em Diligência", qtde: 1 },
+            { tipo: "Denúncia", class: "PERTUBAÇÃO DO SOSSEGO PÚBLICO - SOM /ALGAZARRAS", status: "Em Diligência", qtde: 2 },
+            { tipo: "Denúncia", class: "PODAS, CORTES E SUPRESSÃO DE VEGETAÇÃO SEM LICENÇA", status: "Em Diligência", qtde: 1 },
+            { tipo: "Denúncia", class: "POLUIÇÃO AMBIENTAL", status: "Em Diligência", qtde: 6 },
+            { tipo: "Denúncia Diligência Fiscal", class: "ATIVIDADES ECONÔMICAS SEM LICENÇA", status: "Em Diligência", qtde: 3 },
+            { tipo: "Denúncia Diligência Fiscal", class: "ATIVIDADES URBANÍSTICAS SEM LICENÇA", status: "Em Diligência", qtde: 1 },
+            { tipo: "Denúncia Diligência Fiscal", class: "DEGRADAÇÃO AMBIENTAL", status: "Em Diligência", qtde: 1 },
+            { tipo: "Denúncia Diligência Fiscal", class: "NÃO CLASSIFICADA", status: "Em Diligência", qtde: 5 },
+            { tipo: "Denúncia Diligência Fiscal", class: "OBRA EM ATIVIDADE SEM LICENÇA DA PMC/ SEDUR", status: "Em Diligência", qtde: 1 },
+            { tipo: "Denúncia Diligência Fiscal", class: "OBSTRUÇÃO DE VIA PÚBLICA COM MATERIAL DE CONSTRUÇÃO E/OU EQUIPAMENTOS E MÁQUINAS", status: "Em Diligência", qtde: 1 },
+            { tipo: "Denúncia por CI", class: "NÃO CLASSIFICADA", status: "Em Diligência", qtde: 1 },
+            { tipo: "Vistoria", class: "ATIVIDADES URBANÍSTICAS SEM LICENÇA", status: "Em Diligência", qtde: 3 },
+            { tipo: "Vistoria", class: "NÃO CLASSIFICADA", status: "Em Diligência", qtde: 31 },
+            
+            // Aberta (427)
+            { tipo: "Denúncia", class: "NÃO CLASSIFICADA", status: "Aberta", qtde: 136 },
+            { tipo: "Vistoria", class: "NÃO CLASSIFICADA", status: "Aberta", qtde: 291 }
+        ];
+
+        const totalGeral = 891;
+        let chartTipoObj, chartStatusObj, chartClassObj;
+
+        // Paletas de cores atraentes
+        const colorsTipo = ['#8b5cf6', '#06b6d4', '#f59e0b', '#ec4899'];
+        const colorsStatus = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#64748b', '#14b8a6', '#f97316'];
+        const colorsClass = [
+            '#6366f1', '#ec4899', '#14b8a6', '#f59e0b', '#8b5cf6', 
+            '#ef4444', '#06b6d4', '#10b981', '#f43f5e', '#3b82f6', '#84cc16', '#d946ef'
+        ];
+
+        // Inicializa o Painel
+        document.addEventListener("DOMContentLoaded", () => {
+            popularFiltros();
+            inicializarGraficos();
+            atualizarDashboard();
+
+            document.getElementById('filterTipo').addEventListener('change', atualizarDashboard);
+            document.getElementById('filterClassificacao').addEventListener('change', atualizarDashboard);
+            document.getElementById('filterStatus').addEventListener('change', atualizarDashboard);
+        });
+
+        // Extrai valores únicos para os selects
+        function popularFiltros() {
+            const tipos = [...new Set(dadosBrutos.map(d => d.tipo))].sort();
+            const classes = [...new Set(dadosBrutos.map(d => d.class))].sort();
+            const status = [...new Set(dadosBrutos.map(d => d.status))].sort();
+
+            const addOptions = (id, array) => {
+                const select = document.getElementById(id);
+                array.forEach(item => {
+                    const option = document.createElement('option');
+                    option.value = item;
+                    option.textContent = item;
+                    select.appendChild(option);
+                });
+            };
+
+            addOptions('filterTipo', tipos);
+            addOptions('filterClassificacao', classes);
+            addOptions('filterStatus', status);
+        }
+
+        // Encurtar textos longos para eixos dos gráficos
+        function formatLabel(label, maxLength = 35) {
+            if (label.length > maxLength) {
+                const words = label.split(' ');
+                let lines = [];
+                let currentLine = '';
+                words.forEach(word => {
+                    if ((currentLine + word).length > maxLength) {
+                        lines.push(currentLine.trim());
+                        currentLine = word + ' ';
+                    } else {
+                        currentLine += word + ' ';
+                    }
+                });
+                lines.push(currentLine.trim());
+                return lines;
+            }
+            return label;
+        }
+
+        function inicializarGraficos() {
+            Chart.defaults.font.family = "'Segoe UI', sans-serif";
+            Chart.defaults.color = '#4b5563';
+
+            const ctxTipo = document.getElementById('chartTipo').getContext('2d');
+            chartTipoObj = new Chart(ctxTipo, {
+                type: 'doughnut',
+                data: { labels: [], datasets: [{ data: [], backgroundColor: colorsTipo, borderWidth: 2, borderColor: '#fff' }] },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { 
+                        legend: { position: 'bottom', labels: { color: '#4c1d95', font: { weight: 'bold' } } },
+                        tooltip: { callbacks: { label: function(context) { return ` ${context.label}: ${context.raw} (${((context.raw/context.chart._total)*100).toFixed(1)}%)`; } } }
+                    }
+                }
+            });
+
+            const ctxStatus = document.getElementById('chartStatus').getContext('2d');
+            chartStatusObj = new Chart(ctxStatus, {
+                type: 'bar',
+                data: { labels: [], datasets: [{ label: 'Quantidade', data: [], backgroundColor: colorsStatus, borderRadius: 4 }] },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    plugins: { legend: { display: false } },
+                    scales: { 
+                        x: { beginAtZero: true, grid: { color: '#f3e8ff' }, ticks: { color: '#581c87', font: { weight: 'bold' } } },
+                        y: { grid: { display: false }, ticks: { color: '#4c1d95', font: { size: 11, weight: '500' } } }
+                    }
+                }
+            });
+
+            const ctxClass = document.getElementById('chartClass').getContext('2d');
+            chartClassObj = new Chart(ctxClass, {
+                type: 'bar',
+                data: { labels: [], datasets: [{ label: 'Quantidade', data: [], backgroundColor: colorsClass, borderRadius: 4 }] },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    indexAxis: 'x',
+                    plugins: { legend: { display: false } },
+                    scales: { 
+                        y: { beginAtZero: true, grid: { color: '#f3e8ff' }, ticks: { color: '#581c87', font: { weight: 'bold' } } },
+                        x: { grid: { display: false }, ticks: { autoSkip: false, maxRotation: 45, minRotation: 45, color: '#4c1d95', font: { size: 10, weight: '500' } } }
+                    }
+                }
+            });
+        }
+
+        function atualizarDashboard() {
+            const fTipo = document.getElementById('filterTipo').value;
+            const fClass = document.getElementById('filterClassificacao').value;
+            const fStatus = document.getElementById('filterStatus').value;
+
+            // Atualiza Títulos dinamicamente baseados na seleção
+            document.getElementById('titleChartTipo').textContent = fTipo === 'ALL' ? 'Principais Tipos de Denúncias' : `Proporção para Tipo Selecionado`;
+            document.getElementById('titleChartStatus').textContent = fStatus === 'ALL' ? 'Principais Status de Denúncias' : `Volume do Status Selecionado`;
+            document.getElementById('titleChartClass').textContent = fClass === 'ALL' ? 'Principais Classificações de Denúncias' : `Volume da Classificação Selecionada`;
+
+            // Filtragem dos dados
+            const dadosFiltrados = dadosBrutos.filter(d => {
+                return (fTipo === 'ALL' || d.tipo === fTipo) &&
+                       (fClass === 'ALL' || d.class === fClass) &&
+                       (fStatus === 'ALL' || d.status === fStatus);
+            });
+
+            // Agregações
+            let totalFiltrado = 0;
+            const aggTipo = {};
+            const aggClass = {};
+            const aggStatus = {};
+
+            dadosFiltrados.forEach(d => {
+                totalFiltrado += d.qtde;
+                aggTipo[d.tipo] = (aggTipo[d.tipo] || 0) + d.qtde;
+                aggClass[d.class] = (aggClass[d.class] || 0) + d.qtde;
+                aggStatus[d.status] = (aggStatus[d.status] || 0) + d.qtde;
+            });
+
+            // Ordenação para gráficos
+            const sortData = (obj) => Object.entries(obj).sort((a, b) => b[1] - a[1]);
+            const dadosTipo = sortData(aggTipo);
+            const dadosClass = sortData(aggClass);
+            const dadosStatus = sortData(aggStatus);
+
+            // Atualiza KPIs
+            document.getElementById('kpiTotal').textContent = totalFiltrado;
+            const percentual = totalGeral > 0 ? ((totalFiltrado / totalGeral) * 100).toFixed(1) : 0;
+            document.getElementById('kpiPercent').textContent = `(${percentual}%)`;
+
+            if (dadosStatus.length > 0) {
+                document.getElementById('kpiTopStatus').textContent = dadosStatus[0][0];
+                document.getElementById('kpiTopStatusVal').textContent = `${dadosStatus[0][1]} registros`;
+            } else {
+                document.getElementById('kpiTopStatus').textContent = '-';
+                document.getElementById('kpiTopStatusVal').textContent = '-';
+            }
+
+            if (dadosClass.length > 0) {
+                document.getElementById('kpiTopClass').textContent = dadosClass[0][0].length > 40 ? dadosClass[0][0].substring(0,40)+'...' : dadosClass[0][0];
+                document.getElementById('kpiTopClassVal').textContent = `${dadosClass[0][1]} registros`;
+            } else {
+                document.getElementById('kpiTopClass').textContent = '-';
+                document.getElementById('kpiTopClassVal').textContent = '-';
+            }
+
+            // Atualiza Gráfico Tipo
+            chartTipoObj._total = totalFiltrado; // hack para calcular tooltip %
+            chartTipoObj.data.labels = dadosTipo.map(d => d[0]);
+            chartTipoObj.data.datasets[0].data = dadosTipo.map(d => d[1]);
+            chartTipoObj.update();
+
+            // Atualiza Gráfico Status
+            chartStatusObj.data.labels = dadosStatus.map(d => d[0]);
+            chartStatusObj.data.datasets[0].data = dadosStatus.map(d => d[1]);
+            // Ajusta o tamanho dinâmico do eixo Y se tiver poucos itens
+            chartStatusObj.options.scales.y.ticks.display = dadosStatus.length > 0;
+            chartStatusObj.update();
+
+            // Atualiza Gráfico Classificação
+            chartClassObj.data.labels = dadosClass.map(d => formatLabel(d[0], 25));
+            chartClassObj.data.datasets[0].data = dadosClass.map(d => d[1]);
+            chartClassObj.update();
+        }
+    </script>
+</body>
+</html>
